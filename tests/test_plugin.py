@@ -151,7 +151,7 @@ def test_live_provider_key_is_accepted():
 @pytest.mark.parametrize("model_id", [s.model for s in schemas("llm")])
 def test_live_chat_streams_text_and_real_usage(model_id):
     model = HelmcodeLargeLanguageModel(schemas("llm"))
-    effort = "low" if model_id == "glm5.3-flash" else "none"
+    effort = "low" if model_id.startswith("glm5.3") else "none"
     chunks = list(
         model._invoke(
             model_id,

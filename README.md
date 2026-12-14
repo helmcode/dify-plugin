@@ -9,6 +9,7 @@ Source: <https://github.com/helmcode/dify-plugin>
 | Type | Model | Notes |
 |---|---|---|
 | LLM | `glm5.3-flash` | 1M context. Tools, vision, structured output. Reasoning effort: low, medium, high, max |
+| LLM | `glm5.3` | 1M context. Tools, vision, structured output. Reasoning effort: low, medium, high, max. **Paid add-on per API key**: a key without it gets an error on this model |
 | LLM | `deepseek-v4-flash` | DeepSeek V4.1 Flash. 1M context. Tools, vision, structured output. Reasoning effort: none to max |
 | LLM | `qwen4-35b-a3b` | 262K context, answers up to 65,536 tokens. Tools, vision, structured output. Reasons by default; `none` turns it off |
 | LLM | `qwen3.6` | 262K context. Tools, vision, structured output. Reasoning effort: none to max |
@@ -39,7 +40,7 @@ The models are then available in every app, workflow and knowledge base of the w
 
 - The plugin connects to `api.helmcode.com` over HTTPS. A self-hosted Dify needs outbound access to it.
 - Each API key has its own rate limits, shared by everything in the workspace that uses the key: see [Rate limits](https://helmcode.com/docs/rate-limits). `qwen3-embedding` takes 60 requests a minute, `whisper` 10 and `kokoro` 15.
-- **Cost in Dify's logs reads 0.** Helmcode plans are billed per API key, not per token, so the plugin declares no per-token price. Token counts are the real ones reported by the API.
+- **Cost in Dify's logs reads 0.** Helmcode plans and the GLM 5.3 add-on are billed per API key, not per token, so the plugin declares no per-token price. Token counts are the real ones reported by the API.
 
 ## Privacy
 
