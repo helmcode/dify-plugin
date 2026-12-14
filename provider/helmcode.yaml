@@ -1,0 +1,75 @@
+provider: helmcode
+label:
+  en_US: "Helmcode"
+description:
+  en_US: "Open-weight language, embedding, rerank and speech models served by Helmcode on its own infrastructure in the EU."
+  zh_Hans: "Helmcode 在欧盟自有基础设施上提供的开源权重语言、向量、重排序与语音模型。"
+icon_small:
+  en_US: "helmcode.svg"
+icon_large:
+  en_US: "helmcode.svg"
+background: "#F4F1FF"
+help:
+  title:
+    en_US: "Get your API key in the Helmcode Dashboard"
+    zh_Hans: "在 Helmcode 控制台获取 API Key"
+  url:
+    en_US: "https://cloud.helmcode.com"
+supported_model_types:
+  - llm
+  - text-embedding
+  - rerank
+  - speech2text
+  - tts
+configurate_methods:
+  - predefined-model
+
+provider_credential_schema:
+  credential_form_schemas:
+    - variable: api_key
+      label:
+        en_US: API Key
+        zh_Hans: API 密钥
+      type: secret-input
+      required: true
+      placeholder:
+        en_US: Your Helmcode API key, the one that starts with sk-
+        zh_Hans: 输入你的 Helmcode API 密钥
+    - variable: endpoint_url
+      label:
+        en_US: API Base URL
+        zh_Hans: API Base URL
+      type: text-input
+      required: false
+      placeholder:
+        en_US: "https://api.helmcode.com/v1"
+      help:
+        en_US: "Leave empty. Set it only for a dedicated or on-premise Helmcode deployment with its own URL."
+        zh_Hans: "通常留空。仅在使用独立或本地部署的 Helmcode 时填写。"
+
+models:
+  llm:
+    predefined:
+      - "models/llm/*.yaml"
+    position: "models/llm/_position.yaml"
+  text_embedding:
+    predefined:
+      - "models/text_embedding/*.yaml"
+  rerank:
+    predefined:
+      - "models/rerank/*.yaml"
+  speech2text:
+    predefined:
+      - "models/speech2text/*.yaml"
+  tts:
+    predefined:
+      - "models/tts/*.yaml"
+extra:
+  python:
+    provider_source: provider/helmcode.py
+    model_sources:
+      - models/llm/llm.py
+      - models/text_embedding/text_embedding.py
+      - models/rerank/rerank.py
+      - models/speech2text/speech2text.py
+      - models/tts/tts.py

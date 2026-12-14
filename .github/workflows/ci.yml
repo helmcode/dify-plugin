@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements.txt pytest ruff pyyaml
+
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Offline tests
+        run: python -m pytest
+
+      - name: Package
+        run: |
+          curl -fsSL -o dify https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.17/dify-plugin-linux-amd64
+          chmod +x dify
+          VERSION=$(grep "^version:" manifest.yaml | cut -d" " -f2)
+          ./dify plugin package . -o "helmcode-${VERSION}.difypkg"
+          rm dify
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: difypkg
+          path: "*.difypkg"
+          if-no-files-found: error

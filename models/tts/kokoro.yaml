@@ -1,0 +1,22 @@
+model: kokoro
+label:
+  en_US: Kokoro
+model_type: tts
+model_properties:
+  default_voice: af_heart
+  voices:
+    - mode: af_heart
+      name: Heart (English, female)
+      language:
+        - en-US
+    - mode: ef_dora
+      name: Dora (Spanish, female)
+      language:
+        - es-ES
+    - mode: em_alex
+      name: Alex (Spanish, male)
+      language:
+        - es-ES
+  word_limit: 2000
+  audio_type: mp3
+  max_workers: 2

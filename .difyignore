@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.git/
+.github/
+.gitignore
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+tests/
+dist/
+build/
+*.difypkg
+pyproject.toml
+TESTING.md
+SUBMISSION.md

@@ -1,0 +1,49 @@
+model: glm5.3-flash
+label:
+  en_US: GLM 5.3 Flash
+model_type: llm
+features:
+  - agent-thought
+  - tool-call
+  - multi-tool-call
+  - stream-tool-call
+  - vision
+  - structured-output
+model_properties:
+  mode: chat
+  context_size: 1048576
+parameter_rules:
+  - name: temperature
+    use_template: temperature
+  - name: top_p
+    use_template: top_p
+  - name: max_tokens
+    use_template: max_tokens
+    default: 4096
+    min: 1
+    max: 32768
+  - name: reasoning_effort
+    label:
+      en_US: Reasoning Effort
+    type: string
+    required: false
+    options:
+      - low
+      - medium
+      - high
+      - max
+    help:
+      en_US: How much the model reasons before it answers. Leave unset for the model's default. Reasoning counts toward max tokens.
+  - name: response_format
+    label:
+      en_US: Response Format
+    type: string
+    required: false
+    options:
+      - text
+      - json_object
+      - json_schema
+    help:
+      en_US: The format the model must answer in.
+  - name: json_schema
+    use_template: json_schema

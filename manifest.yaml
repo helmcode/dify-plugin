@@ -1,0 +1,38 @@
+version: 0.1.0
+type: plugin
+author: helmcode
+name: helmcode
+label:
+  en_US: Helmcode
+  zh_Hans: Helmcode
+description:
+  en_US: Open-weight language, embedding, rerank and speech models served by Helmcode on its own infrastructure in the EU, with no prompt logging.
+  zh_Hans: Helmcode 在欧盟自有基础设施上提供的开源权重语言、向量、重排序与语音模型，不记录提示词。
+tags:
+  - rag
+icon: helmcode.svg
+icon_dark: helmcode-dark.svg
+resource:
+  memory: 268435456
+  permission: {}
+plugins:
+  models:
+    - provider/helmcode.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: null
+created_at: 2026-12-14T12:00:00Z
+privacy: PRIVACY.md
+repo: https://github.com/helmcode/dify-plugin
+contact: info@helmcode.com
+network:
+  domains:
+    - api.helmcode.com
+verified: false
