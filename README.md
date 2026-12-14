@@ -52,6 +52,7 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt pytest ruff pyyaml
 .venv/bin/python -m pytest            # offline tests
 .venv/bin/python -m pytest -m live    # a few real calls; reads the key from the HELMCODE_API_KEY environment variable
+.venv/bin/python tests/runtime_check.py   # starts the plugin as Dify runs it and sends it Dify's requests
 ```
 
 Adding or changing a model is one YAML file under `models/` and a version bump in `manifest.yaml`. Every push builds the package on Linux in GitHub Actions and attaches it to the run as an artifact; that file goes in a pull request to `langgenius/dify-plugins`. `TESTING.md` has the checklist to run in a Dify workspace before each release, and `SUBMISSION.md` the text of the pull request.

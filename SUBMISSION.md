@@ -57,6 +57,8 @@ The plugin calls one fixed host over HTTPS, `api.helmcode.com` (or a base URL th
 - `dify plugin package` (CLI v0.6.17): packaged, 32 files, 25 KB.
 - `ruff check` and `ruff format --check`: clean.
 - `pytest`: 15 offline tests passed. `pytest -m live`: 12 tests passed against `api.helmcode.com` (streamed chat with usage on all five models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
+- `tests/runtime_check.py`: the plugin started in serverless mode and answered 13 of 13 daemon requests (key validation, a wrong key, the schema of all nine models, streamed chat, embeddings, rerank, voices, speech).
+- `validate-difypkg.py` from `dify-marketplace-toolkit`: 0 blocking failures.
 - `check_manifest_tags.py` and `check_packaging_rules.py` from this repository: 0 errors.
 - Dify Community Edition `<version>`: TO FILL IN.
 - Dify Cloud `<version>`: TO FILL IN.

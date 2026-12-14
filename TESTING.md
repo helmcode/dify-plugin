@@ -1,6 +1,12 @@
 # Testing the plugin in Dify
 
-Run this before every release. The automated tests (`pytest`, and `pytest -m live` with a key) cover the plugin's code and the Helmcode API. This checklist covers what only a real Dify can show: that the package installs and that each model type works from the interface.
+Run this before every release. Three automated layers come first, all with `HELMCODE_API_KEY` in the environment:
+
+1. `pytest`: offline, the model files and the requests the plugin builds.
+2. `pytest -m live`: the plugin's model classes against the Helmcode API.
+3. `python tests/runtime_check.py`: starts the plugin the way Dify's runtime does and sends it the requests Dify's plugin daemon sends (validate the key, read every model's schema, chat, embeddings, rerank, voices, speech).
+
+The checklist below covers what only a real Dify can show: that the package installs and that each model type works from the interface.
 
 Dify's submission form asks whether the plugin was tested on Dify Community Edition and on Dify Cloud. Do both, or write down in the pull request which one was skipped.
 
