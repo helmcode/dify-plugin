@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+import requests
 import yaml
 from dify_plugin.entities.model import AIModelEntity, FetchFrom
 from dify_plugin.entities.model.message import (
@@ -15,7 +16,15 @@ from dify_plugin.entities.model.message import (
     TextPromptMessageContent,
     UserPromptMessage,
 )
-from dify_plugin.errors.model import CredentialsValidateFailedError
+from dify_plugin.errors.model import (
+    CredentialsValidateFailedError,
+    InvokeAuthorizationError,
+    InvokeBadRequestError,
+    InvokeConnectionError,
+    InvokeError,
+    InvokeRateLimitError,
+    InvokeServerUnavailableError,
+)
 
 from models.common import DEFAULT_ENDPOINT_URL, build_endpoint_url
 from models.llm.llm import HelmcodeLargeLanguageModel
@@ -132,6 +141,96 @@ def test_chat_request_goes_to_helmcode_with_tools_and_without_the_dify_user():
     assert "stream_options" not in body
     assert result.message.content == "ok"
     assert result.usage.total_tokens == 4
+
+
+# ---------- errors: Dify shows typed errors as plain text and anything else as JSON with a traceback ----------
+
+ADD_ON = "This API key does not include SOTA models, so it cannot use glm5.3."
+
+
+def http_response(status: int, message: str) -> requests.Response:
+    response = requests.Response()
+    response.status_code = status
+    response.url = "https://api.helmcode.com/v1/test"
+    response._content = json.dumps({"error": {"message": message, "code": str(status)}}).encode()
+    return response
+
+
+def chat_error(response) -> InvokeError:
+    model = HelmcodeLargeLanguageModel(schemas("llm"))
+    with patch(LLM_POST, return_value=response), pytest.raises(InvokeError) as error:
+        list(model.invoke("glm5.3", {"api_key": "sk-secret"}, [UserPromptMessage(content="Hello")], {}))
+    return error.value
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [
+        (400, InvokeBadRequestError),
+        (401, InvokeAuthorizationError),
+        (402, InvokeBadRequestError),
+        (403, InvokeBadRequestError),
+        (429, InvokeRateLimitError),
+    ],
+)
+def test_chat_error_is_typed_and_shows_only_the_api_message(status, expected):
+    error = chat_error(http_response(status, ADD_ON))
+    assert type(error) is expected
+    assert str(error) == f"[Helmcode] {ADD_ON}"
+
+
+def test_server_error_does_not_show_internal_details():
+    error = chat_error(http_response(500, "handler() missing 1 required argument"))
+    assert type(error) is InvokeServerUnavailableError
+    assert str(error) == "[Helmcode] The service is temporarily unavailable (HTTP 500). Try again in a moment."
+
+
+def test_error_without_a_json_body_does_not_show_the_body():
+    response = http_response(404, "")
+    response._content = b"<html>not found</html>"
+    assert str(chat_error(response)) == "[Helmcode] The request failed (HTTP 404)."
+
+
+@pytest.mark.parametrize(
+    ("code", "expected", "text"),
+    [
+        ("429", InvokeRateLimitError, "Too many requests."),
+        ("500", InvokeServerUnavailableError, "temporarily unavailable (HTTP 500)"),
+        (None, InvokeServerUnavailableError, "temporarily unavailable. Try again"),
+    ],
+)
+def test_error_in_the_middle_of_a_stream_is_typed(code, expected, text):
+    response = MagicMock(status_code=200, encoding="utf-8")
+    event = {"error": {"message": "Too many requests.", "code": code}}
+    response.iter_lines.return_value = iter([f"data: {json.dumps(event)}"])
+    error = chat_error(response)
+    assert type(error) is expected
+    assert text in str(error)
+
+
+def test_network_failure_is_a_connection_error():
+    model = HelmcodeLargeLanguageModel(schemas("llm"))
+    with patch(LLM_POST, side_effect=requests.ReadTimeout("read timed out")), pytest.raises(InvokeConnectionError):
+        list(model.invoke("qwen3.6", {"api_key": "sk-secret"}, [UserPromptMessage(content="Hello")], {}))
+
+
+@pytest.mark.parametrize(
+    ("kind", "model_class", "call"),
+    [
+        ("text_embedding", HelmcodeTextEmbeddingModel, lambda m, c: m.invoke("qwen3-embedding", c, ["text"])),
+        ("rerank", HelmcodeRerankModel, lambda m, c: m.invoke("rerank", c, "query", ["doc"])),
+        ("speech2text", HelmcodeSpeech2TextModel, lambda m, c: m.invoke("whisper", c, io.BytesIO(b"audio"))),
+        ("tts", HelmcodeText2SpeechModel, lambda m, c: list(m.invoke("kokoro", "tenant", c, "Hello", "af_heart"))),
+    ],
+)
+def test_other_model_types_show_only_the_api_message(kind, model_class, call):
+    model = model_class(schemas(kind))
+    with (
+        patch("requests.sessions.Session.request", return_value=http_response(402, ADD_ON)),
+        pytest.raises(InvokeBadRequestError) as error,
+    ):
+        call(model, {"api_key": "sk-secret"})
+    assert str(error.value) == f"[Helmcode] {ADD_ON}"
 
 
 # ---------- live: real calls, few and small ----------

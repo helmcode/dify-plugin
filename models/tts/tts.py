@@ -3,10 +3,10 @@ from collections.abc import Generator
 from dify_plugin.interfaces.model.openai_compatible.tts import OAICompatText2SpeechModel
 from dify_plugin.interfaces.model.tts_model import TTSModel
 
-from models.common import prepare_credentials
+from models.common import HelmcodeErrorMixin, prepare_credentials
 
 
-class HelmcodeText2SpeechModel(OAICompatText2SpeechModel):
+class HelmcodeText2SpeechModel(HelmcodeErrorMixin, OAICompatText2SpeechModel):
     """Text-to-speech served by Helmcode at /v1/audio/speech."""
 
     def _invoke(

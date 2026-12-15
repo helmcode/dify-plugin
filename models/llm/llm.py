@@ -4,10 +4,10 @@ from dify_plugin.entities.model.llm import LLMResult
 from dify_plugin.entities.model.message import PromptMessage, PromptMessageTool
 from dify_plugin.interfaces.model.openai_compatible.llm import OAICompatLargeLanguageModel
 
-from models.common import prepare_credentials
+from models.common import HelmcodeErrorMixin, prepare_credentials
 
 
-class HelmcodeLargeLanguageModel(OAICompatLargeLanguageModel):
+class HelmcodeLargeLanguageModel(HelmcodeErrorMixin, OAICompatLargeLanguageModel):
     """Chat models served by Helmcode through its OpenAI-compatible API."""
 
     def _credentials(self, credentials: dict) -> dict:
@@ -33,7 +33,7 @@ class HelmcodeLargeLanguageModel(OAICompatLargeLanguageModel):
         if stream:
             # Ask for token usage in the last streamed chunk, so Dify logs real counts.
             parameters["stream_options"] = {"include_usage": True}
-        return super()._invoke(
+        result = super()._invoke(
             model,
             self._credentials(credentials),
             prompt_messages,
@@ -43,6 +43,14 @@ class HelmcodeLargeLanguageModel(OAICompatLargeLanguageModel):
             stream,
             None,  # Dify's end-user id stays in Dify.
         )
+        return self._stream(result) if isinstance(result, Generator) else result
+
+    def _stream(self, chunks: Generator) -> Generator:
+        # The SDK only converts errors raised before the first chunk.
+        try:
+            yield from chunks
+        except Exception as error:
+            raise self._transform_invoke_error(error) from error
 
     def get_num_tokens(
         self,

@@ -1,10 +1,10 @@
 from dify_plugin.entities.model.rerank import RerankResult
 from dify_plugin.interfaces.model.openai_compatible.rerank import OAICompatRerankModel
 
-from models.common import prepare_credentials
+from models.common import HelmcodeErrorMixin, prepare_credentials
 
 
-class HelmcodeRerankModel(OAICompatRerankModel):
+class HelmcodeRerankModel(HelmcodeErrorMixin, OAICompatRerankModel):
     """Rerank model served by Helmcode at /v1/rerank."""
 
     def _invoke(
