@@ -1,6 +1,6 @@
 # Helmcode for Dify
 
-Model provider plugin that adds [Helmcode](https://helmcode.com) to Dify. Helmcode serves open-weight models on its own infrastructure in the EU (Germany and Finland), behind an OpenAI-compatible API and with no logging of prompts or answers.
+Model provider plugin that adds [Helmcode](https://helmcode.com) to Dify. Helmcode serves open-weight models through an OpenAI-compatible API, with no logging of prompts or answers.
 
 Source: <https://github.com/helmcode/dify-plugin>
 

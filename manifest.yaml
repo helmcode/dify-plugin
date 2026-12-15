@@ -6,8 +6,8 @@ label:
   en_US: Helmcode
   zh_Hans: Helmcode
 description:
-  en_US: Open-weight language, embedding, rerank and speech models served by Helmcode on its own infrastructure in the EU, with no prompt logging.
-  zh_Hans: Helmcode 在欧盟自有基础设施上提供的开源权重语言、向量、重排序与语音模型，不记录提示词。
+  en_US: Open-weight language, embedding, rerank and speech models served through the Helmcode API, with no prompt logging.
+  zh_Hans: 通过 Helmcode API 提供的开源权重语言、向量、重排序与语音模型，不记录提示词。
 tags:
   - rag
 icon: helmcode.svg

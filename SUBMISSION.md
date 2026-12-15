@@ -17,9 +17,9 @@ Text for the pull request to `langgenius/dify-plugins`, which adds `helmcode/hel
 
 ## What changed
 
-First release of the official model provider plugin for [Helmcode](https://helmcode.com). Helmcode is a first-party inference provider: it serves open-weight models on servers it operates in Germany and Finland, with no logging of prompts or answers. It is not a multi-vendor gateway or reseller.
+First release of the official model provider plugin for [Helmcode](https://helmcode.com). Helmcode serves open-weight models through its own OpenAI-compatible API, with no logging of prompts or answers.
 
-One plugin covers five model types, so a Dify workspace can run a whole RAG or voice application on one EU provider:
+One plugin covers five model types, so a Dify workspace can run a whole RAG or voice application on one provider:
 
 - **LLM**: `glm5.3-flash`, `glm5.3`, `deepseek-v4-flash`, `qwen4-35b-a3b`, `qwen3.6`, `gemma4`, each declared with its real context window, output limit, tool calling, vision, structured output and its own `reasoning_effort` values.
 - **Text embedding**: `qwen3-embedding` (4096 dimensions, batches of 32).
