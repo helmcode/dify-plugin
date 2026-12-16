@@ -1,0 +1,123 @@
+name: Publish to the Dify Marketplace
+
+# Opens the pull request that adds a new version of the package to
+# langgenius/dify-plugins. It runs when a GitHub release is published (tag = the
+# version in manifest.yaml) or by hand. Dify reviews and merges the pull request;
+# nothing reaches the Marketplace before that.
+#
+# Needs the repository secret PLUGIN_ACTION: a classic personal access token with
+# the public_repo scope, from the account that maintains the plugin, which can
+# push to the fork helmcode/dify-plugins. Without it the job stops at the first
+# step. See MAINTAINING.md.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-dify
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: langgenius/dify-plugins
+  FORK: helmcode/dify-plugins
+  DIFY_CLI_VERSION: "0.6.17"
+  DIFY_CLI_SHA256: bde32d4cc8fccd44b516012596b074f1d93dafdf883458db83b7ffd1fbe6697d
+
+jobs:
+  pull-request:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the token
+        env:
+          PLUGIN_ACTION: ${{ secrets.PLUGIN_ACTION }}
+        run: |
+          if [ -z "$PLUGIN_ACTION" ]; then
+            echo "::error::The PLUGIN_ACTION secret is not set. See MAINTAINING.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Read the version
+        id: meta
+        run: |
+          VERSION=$(grep "^version:" manifest.yaml | cut -d" " -f2)
+          AUTHOR=$(grep "^author:" manifest.yaml | cut -d" " -f2)
+          NAME=$(grep "^name:" manifest.yaml | cut -d" " -f2)
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+            if [ "${TAG#v}" != "$VERSION" ]; then
+              echo "::error::Release tag $TAG does not match manifest version $VERSION."
+              exit 1
+            fi
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "path=$AUTHOR/$NAME/$NAME-$VERSION.difypkg" >> "$GITHUB_OUTPUT"
+          echo "branch=$NAME-$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test
+        run: |
+          pip install -r requirements.txt pytest ruff pyyaml
+          ruff check .
+          python -m pytest
+
+      - name: Package
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/dify" "https://github.com/langgenius/dify-plugin-daemon/releases/download/$DIFY_CLI_VERSION/dify-plugin-linux-amd64"
+          echo "$DIFY_CLI_SHA256  $RUNNER_TEMP/dify" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/dify"
+          "$RUNNER_TEMP/dify" plugin package . -o "$RUNNER_TEMP/plugin.difypkg"
+
+      - name: Push the package to the fork
+        env:
+          GH_TOKEN: ${{ secrets.PLUGIN_ACTION }}
+          PKG_PATH: ${{ steps.meta.outputs.path }}
+          BRANCH: ${{ steps.meta.outputs.branch }}
+        run: |
+          gh repo sync "$FORK" --source "$UPSTREAM" --branch main
+          git clone --depth 1 --filter=blob:none --sparse "https://x-access-token:${GH_TOKEN}@github.com/${FORK}.git" fork
+          cd fork
+          git sparse-checkout set "$(dirname "$PKG_PATH")"
+          if [ -e "$PKG_PATH" ]; then
+            echo "::error::$PKG_PATH is already in $UPSTREAM. Bump the version in manifest.yaml."
+            exit 1
+          fi
+          git checkout -b "$BRANCH"
+          mkdir -p "$(dirname "$PKG_PATH")"
+          cp "$RUNNER_TEMP/plugin.difypkg" "$PKG_PATH"
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git add "$PKG_PATH"
+          git commit -m "Helmcode ${{ steps.meta.outputs.version }}"
+          git push --force origin "$BRANCH"
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.PLUGIN_ACTION }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          BRANCH: ${{ steps.meta.outputs.branch }}
+          NOTES: ${{ github.event.release.body }}
+        run: |
+          if gh pr list --repo "$UPSTREAM" --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -q .; then
+            echo "A pull request for $BRANCH is already open; the push above updated it."
+            exit 0
+          fi
+          sed -e "s|{{VERSION}}|$VERSION|g" .github/dify-pr-body.md > "$RUNNER_TEMP/body.md"
+          python - "$RUNNER_TEMP/body.md" <<'EOF'
+          import os, sys
+          path = sys.argv[1]
+          notes = os.environ.get("NOTES") or "See the release notes in the source repository."
+          text = open(path, encoding="utf-8").read().replace("{{NOTES}}", notes.strip())
+          open(path, "w", encoding="utf-8").write(text)
+          EOF
+          gh pr create --repo "$UPSTREAM" --base main --head "${FORK%%/*}:$BRANCH" \
+            --title "Helmcode $VERSION" --body-file "$RUNNER_TEMP/body.md"

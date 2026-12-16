@@ -22,6 +22,8 @@ Source: <https://github.com/helmcode/dify-plugin>
 
 The current catalogue and limits are in the [Helmcode docs](https://helmcode.com/docs/models).
 
+**A model that is not in this list yet:** in **Model Provider > Helmcode**, choose **Add Model**, type LLM, and give its id with the values `GET /v1/models` lists for it (`max_input_tokens` as the context window, `max_output_tokens` as the answer length). Say whether it takes tools and images. The next plugin version adds it to the list with its full settings.
+
 ## Setup
 
 1. Create an API key in the [Helmcode Dashboard](https://cloud.helmcode.com). You need a Helmcode account with a plan or prepaid credit.

@@ -1,5 +1,6 @@
 from collections.abc import Generator
 
+from dify_plugin.entities.model import AIModelEntity
 from dify_plugin.entities.model.llm import LLMResult
 from dify_plugin.entities.model.message import PromptMessage, PromptMessageTool
 from dify_plugin.interfaces.model.openai_compatible.llm import OAICompatLargeLanguageModel
@@ -63,3 +64,7 @@ class HelmcodeLargeLanguageModel(HelmcodeErrorMixin, OAICompatLargeLanguageModel
 
     def validate_credentials(self, model: str, credentials: dict) -> None:
         super().validate_credentials(model, self._credentials(credentials))
+
+    def get_customizable_model_schema(self, model: str, credentials: dict) -> AIModelEntity:
+        # A model the workspace adds by name, before the plugin ships a file for it.
+        return super().get_customizable_model_schema(model, self._credentials(credentials))

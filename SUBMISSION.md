@@ -9,6 +9,7 @@ Text for the pull request to `langgenius/dify-plugins`, which adds `helmcode/hel
 - **Version**: 0.1.0
 - **Source repository**: https://github.com/helmcode/dify-plugin
 - **Contact**: info@helmcode.com
+- **Maintainer**: @borjaperfra
 
 ## Submission type
 
@@ -25,6 +26,8 @@ One plugin covers five model types, so a Dify workspace can run a whole RAG or v
 - **Text embedding**: `qwen3-embedding` (4096 dimensions, batches of 32).
 - **Rerank**: `rerank`.
 - **Speech to text**: `whisper`. **Text to speech**: `kokoro`, with its voices.
+
+A workspace can also add a Helmcode language model by name (customizable model), with its context window, answer length, tool calling and image support, so a model Helmcode launches can be used before the next plugin version lists it.
 
 Regarding section 4 of the Marketplace curation policy: this is the provider's own plugin for its own API and catalogue, in the same position as the Scaleway plugin (#4086). Beyond forwarding chat completions it ships predefined, tested model definitions for five model types, reports real token usage on streamed answers, validates the key without spending tokens, and does not forward Dify's end-user identifier.
 
@@ -50,17 +53,17 @@ Medium, because it sends user content (prompts, documents, audio) to an external
 
 ## Security and privacy notes
 
-The plugin calls one fixed host over HTTPS, `api.helmcode.com` (or a base URL the workspace admin sets for a dedicated Helmcode deployment). It runs no code or commands, touches no files or databases, and stores nothing. Data handling is described in `PRIVACY.md`.
+The plugin calls one fixed host over HTTPS, `api.helmcode.com` (or an `https://` base URL the workspace admin sets for a dedicated Helmcode deployment; any other scheme is rejected). It runs no code or commands, touches no files or databases, and stores nothing. Data handling is described in `PRIVACY.md`.
 
 ## Local validation
 
 - `dify plugin package` (CLI v0.6.17): packaged, 35 files.
 - `ruff check` and `ruff format --check`: clean.
-- `pytest`: 36 offline tests passed. `pytest -m live`: 14 tests passed against `api.helmcode.com` (streamed chat with usage on all seven models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
-- `tests/runtime_check.py`: the plugin started in serverless mode and answered 13 of 13 checks (key validation, a wrong key, the schema of all eleven models, streamed chat, embeddings, rerank, voices, speech).
+- `pytest`: 37 offline tests passed. `pytest -m live`: 14 tests passed against `api.helmcode.com` (streamed chat with usage on all seven models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
+- `tests/runtime_check.py`: the plugin started in serverless mode and answered 14 of 14 checks (key validation, a wrong key, the schema of all eleven models, a language model added by name, streamed chat, embeddings, rerank, voices, speech).
 - `validate-difypkg.py` from `dify-marketplace-toolkit`: 0 blocking failures.
 - `check_manifest_tags.py` and `check_packaging_rules.py` from this repository: 0 errors.
-- Dify Community Edition 1.21.0 (Docker, 2026-12-15): installed from the package, then every step of `TESTING.md`: a wrong and a valid key, streamed chat with all six language models, every reasoning effort, token counts in the logs, images, an agent with a built-in tool, structured output, a knowledge base built from a PDF (401 segments) with hybrid search and rerank, speech to text, text to speech, and a reinstall. The steps were run through Dify's console API. `qwen4-35b-a3b-abl` was added on 2026-12-16, after this run: it passed the live tests and the runtime check above.
+- Dify Community Edition 1.21.0 (Docker, 2026-12-15): installed from the package, then every step of `TESTING.md`: a wrong and a valid key, streamed chat with all six language models, every reasoning effort, token counts in the logs, images, an agent with a built-in tool, structured output, a knowledge base built from a PDF (401 segments) with hybrid search and rerank, speech to text, text to speech, and a reinstall. The steps were run through Dify's console API. `qwen4-35b-a3b-abl` and adding a language model by name came on 2026-12-16, after this run: both passed the live tests and the runtime check above.
 - The error for an API key without the GLM 5.3 add-on was checked in the same Dify against a local server that returns the API's 402 answer.
 - Dify Cloud: not tested.
 

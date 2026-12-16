@@ -23,6 +23,7 @@ supported_model_types:
   - tts
 configurate_methods:
   - predefined-model
+  - customizable-model
 
 provider_credential_schema:
   credential_form_schemas:
@@ -46,6 +47,100 @@ provider_credential_schema:
       help:
         en_US: "Leave empty. Set it only for a dedicated or on-premise Helmcode deployment with its own https:// URL."
         zh_Hans: "通常留空。仅在使用独立或本地部署的 Helmcode 时填写。"
+
+model_credential_schema:
+  model:
+    label:
+      en_US: Model Name
+      zh_Hans: 模型名称
+    placeholder:
+      en_US: "A Helmcode language model id, as GET /v1/models lists it"
+      zh_Hans: "Helmcode 语言模型 ID，与 GET /v1/models 中一致"
+  credential_form_schemas:
+    - variable: api_key
+      label:
+        en_US: API Key
+        zh_Hans: API 密钥
+      type: secret-input
+      required: true
+      placeholder:
+        en_US: Your Helmcode API key, the one that starts with sk-
+        zh_Hans: 输入你的 Helmcode API 密钥
+    - variable: endpoint_url
+      label:
+        en_US: API Base URL
+        zh_Hans: API Base URL
+      type: text-input
+      required: false
+      placeholder:
+        en_US: "https://api.helmcode.com/v1"
+      help:
+        en_US: "Leave empty. Set it only for a dedicated or on-premise Helmcode deployment with its own https:// URL."
+        zh_Hans: "通常留空。仅在使用独立或本地部署的 Helmcode 时填写。"
+    - variable: context_size
+      label:
+        en_US: Context window
+        zh_Hans: 上下文长度
+      type: text-input
+      required: true
+      default: "131072"
+      show_on:
+        - variable: __model_type
+          value: llm
+      help:
+        en_US: "In tokens, as GET /v1/models gives it in max_input_tokens."
+        zh_Hans: "单位为 token，见 GET /v1/models 的 max_input_tokens。"
+    - variable: max_tokens_to_sample
+      label:
+        en_US: Maximum answer length
+        zh_Hans: 最大输出长度
+      type: text-input
+      required: true
+      default: "8192"
+      show_on:
+        - variable: __model_type
+          value: llm
+      help:
+        en_US: "In tokens, as GET /v1/models gives it in max_output_tokens."
+        zh_Hans: "单位为 token，见 GET /v1/models 的 max_output_tokens。"
+    - variable: function_calling_type
+      label:
+        en_US: Tool calling
+        zh_Hans: 工具调用
+      type: select
+      required: true
+      default: tool_call
+      show_on:
+        - variable: __model_type
+          value: llm
+      options:
+        - value: tool_call
+          label:
+            en_US: Supported
+            zh_Hans: 支持
+        - value: no_call
+          label:
+            en_US: Not supported
+            zh_Hans: 不支持
+    - variable: vision_support
+      label:
+        en_US: Images
+        zh_Hans: 图像
+      type: select
+      required: true
+      default: not_support
+      show_on:
+        - variable: __model_type
+          value: llm
+      options:
+        - value: support
+          label:
+            en_US: Supported
+            zh_Hans: 支持
+        - value: not_support
+          label:
+            en_US: Not supported
+            zh_Hans: 不支持
 
 models:
   llm:
