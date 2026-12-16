@@ -26,7 +26,7 @@ from dify_plugin.errors.model import (
     InvokeServerUnavailableError,
 )
 
-from models.common import DEFAULT_ENDPOINT_URL, build_endpoint_url
+from models.common import API_BASE_URL, prepare_credentials
 from models.llm.llm import HelmcodeLargeLanguageModel
 from models.rerank.rerank import HelmcodeRerankModel
 from models.speech2text.speech2text import HelmcodeSpeech2TextModel
@@ -92,19 +92,14 @@ def test_manifest_and_provider_point_to_real_files():
 # ---------- behaviour, HTTP mocked ----------
 
 
-def test_endpoint_defaults_to_helmcode_and_accepts_a_dedicated_url():
-    assert build_endpoint_url({}) == DEFAULT_ENDPOINT_URL == "https://api.helmcode.com/v1"
-    assert build_endpoint_url({"endpoint_url": " https://ai.example.eu/v1/ "}) == "https://ai.example.eu/v1"
-
-
-@pytest.mark.parametrize("url", ["http://ai.example.eu/v1", "ai.example.eu/v1", "ftp://ai.example.eu", "https://"])
-def test_endpoint_must_be_https_so_the_key_never_travels_unencrypted(url):
-    with pytest.raises(ValueError):
-        build_endpoint_url({"endpoint_url": url})
+def test_the_api_key_only_ever_goes_to_helmcode():
+    assert API_BASE_URL == "https://api.helmcode.com/v1"
+    stray = {"api_key": "sk-secret", "endpoint_url": "https://other.example/v1"}
+    assert prepare_credentials(stray)["endpoint_url"] == API_BASE_URL
     provider = HelmcodeModelProvider.__new__(HelmcodeModelProvider)
-    with patch(PROVIDER_GET) as get, pytest.raises(CredentialsValidateFailedError):
-        provider.validate_provider_credentials({"api_key": "sk-secret", "endpoint_url": url})
-    get.assert_not_called()
+    with patch(PROVIDER_GET, return_value=MagicMock(status_code=200)) as get:
+        provider.validate_provider_credentials(stray)
+    assert get.call_args.args[0] == f"{API_BASE_URL}/models"
 
 
 def test_a_language_model_added_by_name_gets_a_chat_schema_from_its_form():
@@ -124,6 +119,14 @@ def test_a_language_model_added_by_name_gets_a_chat_schema_from_its_form():
     assert {"multi-tool-call", "stream-tool-call", "vision"} <= features
     # A shipped model keeps its own file, whatever the form says.
     assert model.get_model_schema("gemma4", form).fetch_from == FetchFrom.PREDEFINED_MODEL
+
+
+def test_the_setup_form_asks_only_for_the_api_key():
+    provider = yaml.safe_load((ROOT / "provider/helmcode.yaml").read_text(encoding="utf-8"))
+    fields = provider["provider_credential_schema"]["credential_form_schemas"]
+    assert [field["variable"] for field in fields] == ["api_key"]
+    by_name = provider["model_credential_schema"]["credential_form_schemas"]
+    assert "endpoint_url" not in [field["variable"] for field in by_name]
 
 
 def test_provider_validation_calls_models_and_reports_a_bad_key_without_echoing_it():

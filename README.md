@@ -29,7 +29,6 @@ The current catalogue and limits are in the [Helmcode docs](https://helmcode.com
 1. Create an API key in the [Helmcode Dashboard](https://cloud.helmcode.com). You need a Helmcode account with a plan or prepaid credit.
 2. In Dify, open **Integrations > Model Provider**, install **Helmcode** and click **Setup**.
 3. Paste the key in **API Key** and save. The plugin checks it with `GET /v1/models`, which uses no tokens.
-4. Leave **API Base URL** empty. Fill it in only if Helmcode runs a dedicated or on-premise deployment for you with its own `https://` URL.
 
 The models are then available in every app, workflow and knowledge base of the workspace.
 

@@ -41,7 +41,7 @@ Write the Dify version next to the date. Tick each line or note what happened.
 |---|---|---|
 | 1 | Install the package | Helmcode appears under **Integrations > Model Provider** with its logo |
 | 2 | **Setup**, paste a wrong key, save | Error "Helmcode rejected the API key", and the key is not shown in it |
-| 3 | Paste a valid key, leave API Base URL empty, save | Saved. Seven LLMs, one embedding, one rerank, one speech-to-text and one TTS model are listed |
+| 3 | Paste a valid key, save | Saved. Seven LLMs, one embedding, one rerank, one speech-to-text and one TTS model are listed |
 | 4 | New chatbot app, model `glm5.3-flash`, send "Hello" | A streamed answer. The thinking block shows the reasoning, apart from the answer |
 | 5 | Same app, set **Reasoning Effort** to each option in turn | No error for any option of that model |
 | 6 | Repeat step 4 with `deepseek-v4-flash`, `qwen4-35b-a3b`, `qwen4-35b-a3b-abl`, `qwen3.6`, `gemma4`, and `glm5.3` with a key that has the add-on | An answer from each |
