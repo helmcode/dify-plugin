@@ -12,6 +12,7 @@ Source: <https://github.com/helmcode/dify-plugin>
 | LLM | `glm5.3` | 1M context. Tools, vision, structured output. Reasoning effort: low, medium, high, max. **Paid add-on per API key**: a key without it gets an error on this model |
 | LLM | `deepseek-v4-flash` | DeepSeek V4.1 Flash. 1M context. Tools, vision, structured output. Reasoning effort: none to max |
 | LLM | `qwen4-35b-a3b` | 262K context, answers up to 65,536 tokens. Tools, vision, structured output. Reasons by default; `none` turns it off |
+| LLM | `qwen4-35b-a3b-abl` | Abliterated variant of `qwen4-35b-a3b` for professional cybersecurity work. 262K context, answers up to 65,536 tokens. Tools, vision, structured output. Reasoning effort: none, low, high, xhigh |
 | LLM | `qwen3.6` | 262K context. Tools, vision, structured output. Reasoning effort: none to max |
 | LLM | `gemma4` | 262K context. Tools, vision, structured output. Reasoning effort: none to max |
 | Text embedding | `qwen3-embedding` | 4096 dimensions, 100+ languages, 32 texts per request |
