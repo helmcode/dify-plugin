@@ -2,10 +2,10 @@ from dify_plugin.entities.model import EmbeddingInputType
 from dify_plugin.entities.model.text_embedding import TextEmbeddingResult
 from dify_plugin.interfaces.model.openai_compatible.text_embedding import OAICompatEmbeddingModel
 
-from models.common import prepare_credentials
+from models.common import HelmcodeErrorMixin, prepare_credentials
 
 
-class HelmcodeTextEmbeddingModel(OAICompatEmbeddingModel):
+class HelmcodeTextEmbeddingModel(HelmcodeErrorMixin, OAICompatEmbeddingModel):
     """Embedding models served by Helmcode."""
 
     def _invoke(

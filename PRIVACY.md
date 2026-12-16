@@ -23,7 +23,6 @@ Every request carries your Helmcode API key. Dify's end-user identifier is **not
 
 - **Zero logs of content.** Prompts, completions, documents and audio are processed in memory to answer the request and are not stored.
 - **No training.** Nothing you send is used to train or fine-tune a model.
-- **Where it runs.** The models in this plugin run on servers Helmcode operates in Germany and Finland.
 - **What is kept.** API key metadata and aggregate request and token counts, for billing.
 - **Network edge.** Requests to `api.helmcode.com` enter through Cloudflare, which terminates TLS and passes the request on without storing its content. Cloudflare is listed as a sub-processor.
 

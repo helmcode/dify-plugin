@@ -1,6 +1,6 @@
 # Plugin Submission
 
-Text for the pull request to `langgenius/dify-plugins`, which adds `helmcode/helmcode/helmcode-0.1.0.difypkg`. Fill in the two test lines after running `TESTING.md`.
+Text for the pull request to `langgenius/dify-plugins`, which adds `helmcode/helmcode/helmcode-0.1.0.difypkg`.
 
 ## Plugin information
 
@@ -17,9 +17,9 @@ Text for the pull request to `langgenius/dify-plugins`, which adds `helmcode/hel
 
 ## What changed
 
-First release of the official model provider plugin for [Helmcode](https://helmcode.com). Helmcode is a first-party inference provider: it serves open-weight models on servers it operates in Germany and Finland, with no logging of prompts or answers. It is not a multi-vendor gateway or reseller.
+First release of the official model provider plugin for [Helmcode](https://helmcode.com). Helmcode serves open-weight models through its own OpenAI-compatible API, with no logging of prompts or answers.
 
-One plugin covers five model types, so a Dify workspace can run a whole RAG or voice application on one EU provider:
+One plugin covers five model types, so a Dify workspace can run a whole RAG or voice application on one provider:
 
 - **LLM**: `glm5.3-flash`, `glm5.3`, `deepseek-v4-flash`, `qwen4-35b-a3b`, `qwen3.6`, `gemma4`, each declared with its real context window, output limit, tool calling, vision, structured output and its own `reasoning_effort` values.
 - **Text embedding**: `qwen3-embedding` (4096 dimensions, batches of 32).
@@ -40,7 +40,7 @@ Medium, because it sends user content (prompts, documents, audio) to an external
 
 - [x] I have read and followed the [Marketplace submission requirements](https://github.com/langgenius/dify-plugins/blob/main/docs/plugin-submission-requirements.md).
 - [x] I have read and comply with the [Plugin Development Guidelines](https://docs.dify.ai/en/develop-plugin/publishing/standards/contributor-covenant-code-of-conduct).
-- [ ] I tested this plugin on Dify Community Edition and Dify Cloud, or documented any limitation below.
+- [x] I tested this plugin on Dify Community Edition and Dify Cloud, or documented any limitation below.
 - [x] The package contains only files needed at runtime.
 - [x] The package does not contain secrets, local credentials, `.env` files, `.git` directories, virtual environments, caches, logs, or IDE files.
 - [x] The package does not contain executables or bundled binaries, or I explained why they are required below.
@@ -56,12 +56,13 @@ The plugin calls one fixed host over HTTPS, `api.helmcode.com` (or a base URL th
 
 - `dify plugin package` (CLI v0.6.17): packaged, 33 files.
 - `ruff check` and `ruff format --check`: clean.
-- `pytest`: 16 offline tests passed. `pytest -m live`: 13 tests passed against `api.helmcode.com` (streamed chat with usage on all six models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
+- `pytest`: 31 offline tests passed. `pytest -m live`: 13 tests passed against `api.helmcode.com` (streamed chat with usage on all six models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
 - `tests/runtime_check.py`: the plugin started in serverless mode and answered 13 of 13 checks (key validation, a wrong key, the schema of all ten models, streamed chat, embeddings, rerank, voices, speech).
 - `validate-difypkg.py` from `dify-marketplace-toolkit`: 0 blocking failures.
 - `check_manifest_tags.py` and `check_packaging_rules.py` from this repository: 0 errors.
-- Dify Community Edition `<version>`: TO FILL IN.
-- Dify Cloud `<version>`: TO FILL IN.
+- Dify Community Edition 1.21.0 (Docker, 2026-12-15): installed from the package, then every step of `TESTING.md`: a wrong and a valid key, streamed chat with all six language models, every reasoning effort, token counts in the logs, images, an agent with a built-in tool, structured output, a knowledge base built from a PDF (401 segments) with hybrid search and rerank, speech to text, text to speech, and a reinstall. The steps were run through Dify's console API.
+- The error for an API key without the GLM 5.3 add-on was checked in the same Dify against a local server that returns the API's 402 answer.
+- Dify Cloud: not tested.
 
 ## Reviewer notes
 
