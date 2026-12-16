@@ -29,6 +29,8 @@ parameter_rules:
     required: false
     options:
       - none
+      - low
+      - high
     help:
       en_US: How much the model reasons before it answers. Leave unset for the model's default. Reasoning counts toward max tokens.
   - name: response_format

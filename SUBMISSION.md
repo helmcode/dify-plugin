@@ -21,7 +21,7 @@ First release of the official model provider plugin for [Helmcode](https://helmc
 
 One plugin covers five model types, so a Dify workspace can run a whole RAG or voice application on one provider:
 
-- **LLM**: `glm5.3-flash`, `glm5.3`, `deepseek-v4-flash`, `qwen4-35b-a3b`, `qwen3.6`, `gemma4`, each declared with its real context window, output limit, tool calling, vision, structured output and its own `reasoning_effort` values.
+- **LLM**: `glm5.3-flash`, `glm5.3`, `deepseek-v4-flash`, `qwen4-35b-a3b`, `qwen4-35b-a3b-abl`, `qwen3.6`, `gemma4`, each declared with its real context window, output limit, tool calling, vision, structured output and its own `reasoning_effort` values.
 - **Text embedding**: `qwen3-embedding` (4096 dimensions, batches of 32).
 - **Rerank**: `rerank`.
 - **Speech to text**: `whisper`. **Text to speech**: `kokoro`, with its voices.
@@ -54,13 +54,13 @@ The plugin calls one fixed host over HTTPS, `api.helmcode.com` (or a base URL th
 
 ## Local validation
 
-- `dify plugin package` (CLI v0.6.17): packaged, 34 files.
+- `dify plugin package` (CLI v0.6.17): packaged, 35 files.
 - `ruff check` and `ruff format --check`: clean.
-- `pytest`: 31 offline tests passed. `pytest -m live`: 13 tests passed against `api.helmcode.com` (streamed chat with usage on all six models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
-- `tests/runtime_check.py`: the plugin started in serverless mode and answered 13 of 13 checks (key validation, a wrong key, the schema of all ten models, streamed chat, embeddings, rerank, voices, speech).
+- `pytest`: 36 offline tests passed. `pytest -m live`: 14 tests passed against `api.helmcode.com` (streamed chat with usage on all seven models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
+- `tests/runtime_check.py`: the plugin started in serverless mode and answered 13 of 13 checks (key validation, a wrong key, the schema of all eleven models, streamed chat, embeddings, rerank, voices, speech).
 - `validate-difypkg.py` from `dify-marketplace-toolkit`: 0 blocking failures.
 - `check_manifest_tags.py` and `check_packaging_rules.py` from this repository: 0 errors.
-- Dify Community Edition 1.21.0 (Docker, 2026-12-15): installed from the package, then every step of `TESTING.md`: a wrong and a valid key, streamed chat with all six language models, every reasoning effort, token counts in the logs, images, an agent with a built-in tool, structured output, a knowledge base built from a PDF (401 segments) with hybrid search and rerank, speech to text, text to speech, and a reinstall. The steps were run through Dify's console API.
+- Dify Community Edition 1.21.0 (Docker, 2026-12-15): installed from the package, then every step of `TESTING.md`: a wrong and a valid key, streamed chat with all six language models, every reasoning effort, token counts in the logs, images, an agent with a built-in tool, structured output, a knowledge base built from a PDF (401 segments) with hybrid search and rerank, speech to text, text to speech, and a reinstall. The steps were run through Dify's console API. `qwen4-35b-a3b-abl` was added on 2026-12-16, after this run: it passed the live tests and the runtime check above.
 - The error for an API key without the GLM 5.3 add-on was checked in the same Dify against a local server that returns the API's 402 answer.
 - Dify Cloud: not tested.
 
