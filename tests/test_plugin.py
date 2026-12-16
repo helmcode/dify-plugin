@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 import yaml
-from dify_plugin.entities.model import AIModelEntity, FetchFrom
+from dify_plugin.entities.model import AIModelEntity, FetchFrom, ModelPropertyKey
 from dify_plugin.entities.model.message import (
     ImagePromptMessageContent,
     PromptMessageTool,
@@ -105,6 +105,25 @@ def test_endpoint_must_be_https_so_the_key_never_travels_unencrypted(url):
     with patch(PROVIDER_GET) as get, pytest.raises(CredentialsValidateFailedError):
         provider.validate_provider_credentials({"api_key": "sk-secret", "endpoint_url": url})
     get.assert_not_called()
+
+
+def test_a_language_model_added_by_name_gets_a_chat_schema_from_its_form():
+    model = HelmcodeLargeLanguageModel(schemas("llm"))
+    form = {
+        "api_key": "sk-secret",
+        "context_size": "262144",
+        "max_tokens_to_sample": "65536",
+        "vision_support": "support",
+    }
+    schema = model.get_model_schema("qwen5-next", form)
+    assert schema.fetch_from == FetchFrom.CUSTOMIZABLE_MODEL
+    assert schema.model_properties[ModelPropertyKey.MODE] == "chat"
+    assert schema.model_properties[ModelPropertyKey.CONTEXT_SIZE] == 262144
+    assert next(r for r in schema.parameter_rules if r.name == "max_tokens").max == 65536
+    features = {f.value for f in schema.features}
+    assert {"multi-tool-call", "stream-tool-call", "vision"} <= features
+    # A shipped model keeps its own file, whatever the form says.
+    assert model.get_model_schema("gemma4", form).fetch_from == FetchFrom.PREDEFINED_MODEL
 
 
 def test_provider_validation_calls_models_and_reports_a_bad_key_without_echoing_it():

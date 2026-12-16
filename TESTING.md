@@ -53,8 +53,9 @@ Write the Dify version next to the date. Tick each line or note what happened.
 | 11 | New knowledge base, embedding model `qwen3-embedding`, upload a PDF of 20+ pages | Indexing finishes with no rate-limit error |
 | 12 | Retrieval settings: hybrid search with rerank model `rerank`, run a retrieval test | Passages come back ordered, with scores |
 | 13 | **System Model Settings**: speech-to-text `whisper`, text-to-speech `kokoro`. In a chat app enable both, record a question, play the answer | The question is transcribed. The answer is read aloud. The three voices are offered |
-| 14 | Uninstall the plugin and install it again | Clean reinstall |
+| 14 | **Add Model**, type LLM, id `qwen3.6`, context 262144, answer length 8192, then use it in a chatbot app | Saved, listed under the provider, and it answers |
+| 15 | Uninstall the plugin and install it again | Clean reinstall |
 
 ## 4. What to do with a failure
 
-A failure in steps 4 to 13 that the live tests do not reproduce is a difference between Dify and the plugin SDK. Note the Dify version and the plugin daemon log (`docker compose logs plugin_daemon`), and fix it before sending the package.
+A failure in steps 4 to 14 that the live tests do not reproduce is a difference between Dify and the plugin SDK. Note the Dify version and the plugin daemon log (`docker compose logs plugin_daemon`), and fix it before sending the package.

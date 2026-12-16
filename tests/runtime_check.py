@@ -128,6 +128,20 @@ def main() -> int:
 
             return run
 
+        def added_by_name():
+            """A language model added by name gets its schema from the form, and answers."""
+            form = {"api_key": KEY, "context_size": "262144", "max_tokens_to_sample": "65536"}
+            name = "qwen3.6"  # a real id, asked for as a customizable model
+            request = model("llm", "helmcode-custom-check", action="get_ai_model_schemas")
+            request["credentials"] = form
+            schema = payloads(invoke(request))[0]["model_schema"]
+            assert schema["fetch_from"] == "customizable-model", schema
+            assert schema["model_properties"]["context_size"] == 262144, schema["model_properties"]
+            request = model("llm", name, action="validate_model_credentials")
+            request["credentials"] = form
+            payloads(invoke(request))
+            return "schema from the form, credentials validated with a real call"
+
         def chat(name: str, effort: str):
             def run():
                 out = payloads(
@@ -219,6 +233,7 @@ def main() -> int:
         check("rerank model", shipped("rerank", "rerank"))
         check("speech-to-text model", shipped("speech2text", "speech2text"))
         check("text-to-speech model", shipped("tts", "tts"))
+        check("model added by name", added_by_name)
         check("chat glm5.3-flash", chat("glm5.3-flash", "low"))
         check("chat qwen3.6", chat("qwen3.6", "none"))
         check("embeddings", embedding)
