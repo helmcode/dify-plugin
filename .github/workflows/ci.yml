@@ -32,6 +32,8 @@ jobs:
         run: |
           # Keep the CLI outside the workspace, or it ends up inside the package.
           curl -fsSL -o "$RUNNER_TEMP/dify" https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.17/dify-plugin-linux-amd64
+          # Official digest of the 0.6.17 release asset, from GitHub's release API.
+          echo "bde32d4cc8fccd44b516012596b074f1d93dafdf883458db83b7ffd1fbe6697d  $RUNNER_TEMP/dify" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/dify"
           VERSION=$(grep "^version:" manifest.yaml | cut -d" " -f2)
           "$RUNNER_TEMP/dify" plugin package . -o "$RUNNER_TEMP/helmcode-${VERSION}.difypkg"

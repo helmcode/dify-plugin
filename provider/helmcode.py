@@ -13,7 +13,10 @@ class HelmcodeModelProvider(ModelProvider):
         api_key = (credentials.get("api_key") or "").strip()
         if not api_key:
             raise CredentialsValidateFailedError("The Helmcode API key is required.")
-        endpoint_url = build_endpoint_url(dict(credentials))
+        try:
+            endpoint_url = build_endpoint_url(dict(credentials))
+        except ValueError as ex:
+            raise CredentialsValidateFailedError(str(ex)) from ex
         try:
             response = requests.get(
                 f"{endpoint_url}/models",
