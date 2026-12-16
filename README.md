@@ -61,3 +61,7 @@ Adding or changing a model is one YAML file under `models/` and a version bump i
 ## Support
 
 Questions and problems: support@helmcode.com, or an issue in this repository.
+
+## License
+
+[MIT](LICENSE)
