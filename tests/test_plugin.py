@@ -97,6 +97,16 @@ def test_endpoint_defaults_to_helmcode_and_accepts_a_dedicated_url():
     assert build_endpoint_url({"endpoint_url": " https://ai.example.eu/v1/ "}) == "https://ai.example.eu/v1"
 
 
+@pytest.mark.parametrize("url", ["http://ai.example.eu/v1", "ai.example.eu/v1", "ftp://ai.example.eu", "https://"])
+def test_endpoint_must_be_https_so_the_key_never_travels_unencrypted(url):
+    with pytest.raises(ValueError):
+        build_endpoint_url({"endpoint_url": url})
+    provider = HelmcodeModelProvider.__new__(HelmcodeModelProvider)
+    with patch(PROVIDER_GET) as get, pytest.raises(CredentialsValidateFailedError):
+        provider.validate_provider_credentials({"api_key": "sk-secret", "endpoint_url": url})
+    get.assert_not_called()
+
+
 def test_provider_validation_calls_models_and_reports_a_bad_key_without_echoing_it():
     provider = HelmcodeModelProvider.__new__(HelmcodeModelProvider)
     with patch(PROVIDER_GET, return_value=MagicMock(status_code=200)) as get:

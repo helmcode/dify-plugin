@@ -44,7 +44,7 @@ provider_credential_schema:
       placeholder:
         en_US: "https://api.helmcode.com/v1"
       help:
-        en_US: "Leave empty. Set it only for a dedicated or on-premise Helmcode deployment with its own URL."
+        en_US: "Leave empty. Set it only for a dedicated or on-premise Helmcode deployment with its own https:// URL."
         zh_Hans: "通常留空。仅在使用独立或本地部署的 Helmcode 时填写。"
 
 models:

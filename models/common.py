@@ -2,6 +2,7 @@
 
 import json
 import re
+from urllib.parse import urlsplit
 
 from dify_plugin.errors.model import (
     InvokeAuthorizationError,
@@ -18,10 +19,16 @@ def build_endpoint_url(credentials: dict) -> str:
     """Return the API base URL: the one in the credentials, or Helmcode's shared API.
 
     A dedicated or on-premise Helmcode deployment has its own base URL; everybody
-    else leaves the field empty.
+    else leaves the field empty. Only https:// is accepted, so the API key never
+    travels unencrypted.
     """
     endpoint_url = (credentials.get("endpoint_url") or "").strip()
-    return endpoint_url.rstrip("/") if endpoint_url else DEFAULT_ENDPOINT_URL
+    if not endpoint_url:
+        return DEFAULT_ENDPOINT_URL
+    parsed = urlsplit(endpoint_url)
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        raise ValueError("The API Base URL must start with https:// and include a host.")
+    return endpoint_url.rstrip("/")
 
 
 def prepare_credentials(credentials: dict) -> dict:
