@@ -54,7 +54,7 @@ The plugin calls one fixed host over HTTPS, `api.helmcode.com` (or a base URL th
 
 ## Local validation
 
-- `dify plugin package` (CLI v0.6.17): packaged, 33 files.
+- `dify plugin package` (CLI v0.6.17): packaged, 34 files.
 - `ruff check` and `ruff format --check`: clean.
 - `pytest`: 31 offline tests passed. `pytest -m live`: 13 tests passed against `api.helmcode.com` (streamed chat with usage on all six models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
 - `tests/runtime_check.py`: the plugin started in serverless mode and answered 13 of 13 checks (key validation, a wrong key, the schema of all ten models, streamed chat, embeddings, rerank, voices, speech).
