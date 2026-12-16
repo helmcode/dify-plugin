@@ -38,7 +38,7 @@ Medium, because it sends user content (prompts, documents, audio) to an external
 
 ## Security and privacy notes
 
-The plugin calls one host over HTTPS, `api.helmcode.com` (or an `https://` base URL the workspace admin sets for a dedicated Helmcode deployment). It runs no code or commands, touches no files or databases, and stores nothing. Data handling is described in `PRIVACY.md`.
+The plugin calls one host over HTTPS, `api.helmcode.com`. It runs no code or commands, touches no files or databases, and stores nothing. Data handling is described in `PRIVACY.md`.
 
 ## Validation
 

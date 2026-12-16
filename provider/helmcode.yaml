@@ -36,17 +36,6 @@ provider_credential_schema:
       placeholder:
         en_US: Your Helmcode API key, the one that starts with sk-
         zh_Hans: 输入你的 Helmcode API 密钥
-    - variable: endpoint_url
-      label:
-        en_US: API Base URL
-        zh_Hans: API Base URL
-      type: text-input
-      required: false
-      placeholder:
-        en_US: "https://api.helmcode.com/v1"
-      help:
-        en_US: "Leave empty. Set it only for a dedicated or on-premise Helmcode deployment with its own https:// URL."
-        zh_Hans: "通常留空。仅在使用独立或本地部署的 Helmcode 时填写。"
 
 model_credential_schema:
   model:
@@ -66,17 +55,6 @@ model_credential_schema:
       placeholder:
         en_US: Your Helmcode API key, the one that starts with sk-
         zh_Hans: 输入你的 Helmcode API 密钥
-    - variable: endpoint_url
-      label:
-        en_US: API Base URL
-        zh_Hans: API Base URL
-      type: text-input
-      required: false
-      placeholder:
-        en_US: "https://api.helmcode.com/v1"
-      help:
-        en_US: "Leave empty. Set it only for a dedicated or on-premise Helmcode deployment with its own https:// URL."
-        zh_Hans: "通常留空。仅在使用独立或本地部署的 Helmcode 时填写。"
     - variable: context_size
       label:
         en_US: Context window

@@ -53,13 +53,13 @@ Medium, because it sends user content (prompts, documents, audio) to an external
 
 ## Security and privacy notes
 
-The plugin calls one fixed host over HTTPS, `api.helmcode.com` (or an `https://` base URL the workspace admin sets for a dedicated Helmcode deployment; any other scheme is rejected). It runs no code or commands, touches no files or databases, and stores nothing. Data handling is described in `PRIVACY.md`.
+The plugin calls one fixed host over HTTPS, `api.helmcode.com`. It runs no code or commands, touches no files or databases, and stores nothing. Data handling is described in `PRIVACY.md`.
 
 ## Local validation
 
 - `dify plugin package` (CLI v0.6.17): packaged, 35 files.
 - `ruff check` and `ruff format --check`: clean.
-- `pytest`: 37 offline tests passed. `pytest -m live`: 14 tests passed against `api.helmcode.com` (streamed chat with usage on all seven models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
+- `pytest`: 34 offline tests passed. `pytest -m live`: 14 tests passed against `api.helmcode.com` (streamed chat with usage on all seven models, streamed tool call, vision, embeddings in a batch of 40, rerank, text to speech and speech to text).
 - `tests/runtime_check.py`: the plugin started in serverless mode and answered 14 of 14 checks (key validation, a wrong key, the schema of all eleven models, a language model added by name, streamed chat, embeddings, rerank, voices, speech).
 - `validate-difypkg.py` from `dify-marketplace-toolkit`: 0 blocking failures.
 - `check_manifest_tags.py` and `check_packaging_rules.py` from this repository: 0 errors.

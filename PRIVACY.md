@@ -4,7 +4,7 @@ This plugin connects a Dify workspace to the Helmcode API. It is published by He
 
 ## What the plugin does with your data
 
-The plugin stores nothing, collects no telemetry and has no analytics. It makes requests to one host only: `api.helmcode.com`, or the API Base URL you set yourself for a dedicated or on-premise Helmcode deployment.
+The plugin stores nothing, collects no telemetry and has no analytics. It makes requests to one host only: `api.helmcode.com`.
 
 ## What is sent to Helmcode
 
